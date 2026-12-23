@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Problem: Invalid request</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Invalid request</h1>
+      <p>Type: <code>/problems/invalid-request</code>. Status: 400.</p>
+      <p>
+        The path, query string or body does not match what the API document
+        describes. Nothing was changed.
+      </p>
+      <h2>What to do</h2>
+      <p>
+        Correct each fault in <code>errors</code> and send the request again.
+        Sending it unchanged gives the same answer.
+      </p>
+      <ul>
+        <li><code>detail</code> says what is wrong.</li>
+        <li>
+          <code>pointer</code> is where in the body, as a JSON Pointer.
+          <code>#/title</code> is the <code>title</code> field, and
+          <code>#</code> is the body as a whole.
+        </li>
+        <li>
+          <code>parameter</code> names the path, query or header parameter.
+        </li>
+      </ul>
+      <p>
+        The path, the query string and the body are checked in turn, so
+        correcting one can reveal faults in the next.
+      </p>
+      <p><a href="/openapi.json">API document</a></p>
+    </main>
+  </body>
+</html>

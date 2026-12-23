@@ -1,0 +1,7 @@
+# Markdown keeps its own style.
+*.md
+
+package-lock.json
+openapi.json
+public/
+.claude/

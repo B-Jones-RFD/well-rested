@@ -1,0 +1,14 @@
+node_modules/
+coverage/
+.env*
+!.env.example
+*.log
+*.pem
+.DS_Store
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/.cc-writes/
+
+# Working notes (this repository is public)
+.briefs/
