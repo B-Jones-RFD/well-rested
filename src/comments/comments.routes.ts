@@ -3,7 +3,11 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi'
 import type { AppEnv } from '../http/env.ts'
 import { invalidRequestResponse } from '../http/invalid-request.ts'
 import { PageQuery } from '../http/paging.ts'
-import { problem, problemResponse } from '../http/problem.ts'
+import {
+  bodyProblemResponses,
+  problem,
+  problemResponse,
+} from '../http/problem.ts'
 import { PostParams } from '../posts/posts.schemas.ts'
 import {
   Comment,
@@ -57,6 +61,7 @@ const createComment = createRoute({
     },
     400: invalidRequestResponse,
     404: noPost,
+    ...bodyProblemResponses,
   },
 })
 
@@ -93,6 +98,7 @@ const updateComment = createRoute({
     },
     400: invalidRequestResponse,
     404: noComment,
+    ...bodyProblemResponses,
   },
 })
 

@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi'
 
 import { id, pathId } from '../http/ids.ts'
 import { pageOf } from '../http/paging.ts'
+import { requiredText } from '../http/text.ts'
 
 export const Comment = z
   .object({
@@ -17,9 +18,9 @@ export type Comment = z.infer<typeof Comment>
 export const CommentPage = pageOf(Comment).openapi('CommentPage')
 
 const editable = z.strictObject({
-  name: z.string().trim().min(1).max(200),
+  name: requiredText(200),
   email: z.email().max(254),
-  body: z.string().trim().min(1).max(10_000),
+  body: requiredText(10_000),
 })
 
 export const NewComment = editable.openapi('NewComment')

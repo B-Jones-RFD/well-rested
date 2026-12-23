@@ -12,7 +12,12 @@ import { commentRoutes } from './comments/comments.routes.ts'
 import type { HealthDeps } from './health/health.routes.ts'
 import { healthRoutes } from './health/health.routes.ts'
 import type { AppEnv } from './http/env.ts'
-import { notFound, onError, rejectInvalid } from './http/errors.ts'
+import {
+  explainBadRange,
+  notFound,
+  onError,
+  rejectInvalid,
+} from './http/errors.ts'
 import { problem } from './http/problem.ts'
 import type { PhotoDeps } from './photos/photos.routes.ts'
 import { photoRoutes } from './photos/photos.routes.ts'
@@ -70,6 +75,7 @@ export const createApp = (deps: Deps) => {
     .route('/v1', todoRoutes(deps))
   // Last, so routes are matched first. The path is from the repository root,
   // where the process starts.
+  api.use('/*', explainBadRange)
   api.use('/*', serveStatic({ root: './public' }))
 
   return api

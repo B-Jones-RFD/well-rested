@@ -45,6 +45,7 @@ it.each([
   ['/v1/users/999/todos', 404],
   ['/v1/todos/999', 404],
   ['/v1/todos/abc', 400],
+  ['/v1/users/abc/todos', 400],
   ['/v1/todos?completed=yes', 400],
 ])('answers %s as %i', async (path, status) => {
   const res = await app.request(path)

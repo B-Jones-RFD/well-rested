@@ -80,6 +80,7 @@ it.each([
   ['PATCH', '/v1/comments/999', { body: 'Changed' }, 404],
   ['DELETE', '/v1/comments/999', undefined, 404],
   ['GET', '/v1/comments/abc', undefined, 400],
+  ['DELETE', '/v1/comments/abc', undefined, 400],
   ['GET', '/v1/posts/1/comments?page=0', undefined, 400],
   ['POST', '/v1/posts/1/comments', { ...input, email: 'no' }, 400],
   ['POST', '/v1/posts/1/comments', { ...input, postId: 2 }, 400],

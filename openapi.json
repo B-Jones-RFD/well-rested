@@ -92,50 +92,10 @@
             "type": "string"
           },
           "address": {
-            "type": "object",
-            "properties": {
-              "street": {
-                "type": "string"
-              },
-              "suite": {
-                "type": "string"
-              },
-              "city": {
-                "type": "string"
-              },
-              "postalCode": {
-                "type": "string"
-              },
-              "latitude": {
-                "type": "number"
-              },
-              "longitude": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "street",
-              "suite",
-              "city",
-              "postalCode",
-              "latitude",
-              "longitude"
-            ]
+            "$ref": "#/components/schemas/Address"
           },
           "company": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "slogan": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "name",
-              "slogan"
-            ]
+            "$ref": "#/components/schemas/Company"
           }
         },
         "required": [
@@ -147,6 +107,52 @@
           "website",
           "address",
           "company"
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "street": {
+            "type": "string"
+          },
+          "suite": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "street",
+          "suite",
+          "city",
+          "postalCode",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "Company": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slogan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slogan"
         ]
       },
       "InvalidRequest": {
@@ -167,25 +173,7 @@
           "errors": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "detail": {
-                  "type": "string"
-                },
-                "pointer": {
-                  "type": "string",
-                  "description": "Where in the body the fault is, as a JSON Pointer",
-                  "example": "#/title"
-                },
-                "parameter": {
-                  "type": "string",
-                  "description": "The path, query or header parameter at fault",
-                  "example": "pageSize"
-                }
-              },
-              "required": [
-                "detail"
-              ]
+              "$ref": "#/components/schemas/Fault"
             }
           }
         },
@@ -195,6 +183,27 @@
           "status",
           "detail",
           "errors"
+        ]
+      },
+      "Fault": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "pointer": {
+            "type": "string",
+            "description": "Where in the body the fault is, as a JSON Pointer",
+            "example": "#/title"
+          },
+          "parameter": {
+            "type": "string",
+            "description": "The path, query or header parameter at fault",
+            "example": "pageSize"
+          }
+        },
+        "required": [
+          "detail"
         ]
       },
       "PostPage": {
@@ -254,12 +263,14 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "description": "Surrounding spaces are removed before the length is checked"
           },
           "body": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 10000,
+            "description": "Surrounding spaces are removed before the length is checked"
           }
         },
         "required": [
@@ -274,12 +285,14 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "description": "Surrounding spaces are removed before the length is checked"
           },
           "body": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 10000,
+            "description": "Surrounding spaces are removed before the length is checked"
           }
         },
         "additionalProperties": false,
@@ -346,7 +359,8 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "description": "Surrounding spaces are removed before the length is checked"
           },
           "email": {
             "type": "string",
@@ -356,7 +370,8 @@
           "body": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 10000,
+            "description": "Surrounding spaces are removed before the length is checked"
           }
         },
         "required": [
@@ -372,7 +387,8 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "description": "Surrounding spaces are removed before the length is checked"
           },
           "email": {
             "type": "string",
@@ -382,7 +398,8 @@
           "body": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 10000,
+            "description": "Surrounding spaces are removed before the length is checked"
           }
         },
         "additionalProperties": false,
@@ -872,6 +889,26 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "The body is over 1 MB",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not sent as JSON",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -973,6 +1010,26 @@
           },
           "404": {
             "description": "No such post",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 1 MB",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not sent as JSON",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1150,6 +1207,26 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "The body is over 1 MB",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not sent as JSON",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -1251,6 +1328,26 @@
           },
           "404": {
             "description": "No such comment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 1 MB",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not sent as JSON",
             "content": {
               "application/problem+json": {
                 "schema": {

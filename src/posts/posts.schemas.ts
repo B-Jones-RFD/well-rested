@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi'
 
 import { id, pathId } from '../http/ids.ts'
 import { pageOf } from '../http/paging.ts'
+import { requiredText } from '../http/text.ts'
 
 export const Post = z
   .object({ id, userId: id, title: z.string(), body: z.string() })
@@ -11,8 +12,8 @@ export type Post = z.infer<typeof Post>
 export const PostPage = pageOf(Post).openapi('PostPage')
 
 const editable = z.strictObject({
-  title: z.string().trim().min(1).max(200),
-  body: z.string().trim().min(1).max(10_000),
+  title: requiredText(200),
+  body: requiredText(10_000),
 })
 
 export const NewPost = editable.openapi('NewPost')

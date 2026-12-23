@@ -22,6 +22,21 @@ it('serves the page in public/ at the root', async () => {
   expect(res.headers.get('Content-Type')).toContain('text/html')
 })
 
+it('answers a range outside a static file with a 416 problem', async () => {
+  const res = await app.request('/styles.css', {
+    headers: { Range: 'bytes=999999-' },
+  })
+
+  expect(res.status).toBe(416)
+  expect(res.headers.get('Content-Type')).toBe('application/problem+json')
+  expect(res.headers.get('Content-Range')).toMatch(/^bytes \*\/\d+$/)
+  expect(await res.json()).toMatchObject({
+    type: 'about:blank',
+    title: 'Range Not Satisfiable',
+    status: 416,
+  })
+})
+
 it.each(['GET', 'POST'])(
   'answers %s for an unknown address with a 404 problem',
   async (method) => {

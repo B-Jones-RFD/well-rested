@@ -1,9 +1,13 @@
-import { serve } from '@hono/node-server'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { getRequestListener } from '@hono/node-server'
 
 import { createMemoryAlbumStore } from './albums/albums.store.ts'
 import { createApp } from './app.ts'
 import { createMemoryCommentStore } from './comments/comments.store.ts'
 import { readConfig } from './config.ts'
+import { answerListenerError } from './http/listener-errors.ts'
 import { createJsonPlaceholderClient } from './jsonplaceholder/jsonplaceholder.client.ts'
 import { log } from './log.ts'
 import { createMemoryPhotoStore } from './photos/photos.store.ts'
@@ -46,9 +50,16 @@ const start = async () => {
     todos: createMemoryTodoStore(todos),
   })
 
-  const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) =>
-    log('info', 'Listening', { port })
-  )
+  // Hono's serve() does the same, but takes no errorHandler.
+  const listener = getRequestListener(app.fetch, {
+    errorHandler: answerListenerError,
+  })
+  const server = createServer((req, res) => void listener(req, res))
+  server.listen(config.port)
+  // Rejects when the port cannot be opened, so that is logged as a failed start.
+  await once(server, 'listening')
+  const { port } = server.address() as AddressInfo
+  log('info', 'Listening', { port })
 
   const stop = (signal: string) => {
     log('info', 'Stopping', { signal })
@@ -63,7 +74,8 @@ const start = async () => {
 try {
   await start()
 } catch (error) {
-  // Settings and the source client word their own messages, so they are safe to log.
+  // Settings and the source client word their own messages, and Node's names only
+  // the port, so they are safe to log.
   const message = error instanceof Error ? error.message : 'Unknown error'
   log('error', 'Could not start', { error: message })
   process.exit(1)

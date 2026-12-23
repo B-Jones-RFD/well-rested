@@ -1,12 +1,12 @@
 import { z } from '@hono/zod-openapi'
 
+import { fromDigits } from './numbers.ts'
+
 export const PageQuery = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  page: fromDigits(z.number().int().min(1)).default(1),
+  pageSize: fromDigits(z.number().int().min(1).max(100)).default(20),
 })
 export type PageQuery = z.infer<typeof PageQuery>
-
-export type Page<T> = PageQuery & { items: T[]; total: number }
 
 /** The schema of a page of `item`. */
 export const pageOf = <T extends z.ZodType>(item: T) =>
@@ -16,6 +16,10 @@ export const pageOf = <T extends z.ZodType>(item: T) =>
     pageSize: z.number().int(),
     total: z.number().int(),
   })
+
+export type Page<T> = Omit<z.infer<ReturnType<typeof pageOf>>, 'items'> & {
+  items: T[]
+}
 
 export const paginate = <T>(
   all: readonly T[],

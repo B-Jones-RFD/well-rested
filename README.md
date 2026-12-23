@@ -62,7 +62,7 @@ src/
   index.ts            the only module with side effects: config → data → app → serve
   app.ts              createApp(deps): middleware, errors, routes, static files
   config.ts, log.ts   settings from the environment; one JSON line per log entry
-  http/               what resources share: problems, paging, ids
+  http/               what resources share: problems, paging, ids, text
   jsonplaceholder/    the client for the source data
   posts/              one folder per resource (also users, comments, albums, photos, todos)
     posts.schemas.ts  Zod schemas, and the types inferred from them
@@ -118,7 +118,7 @@ Every error body follows [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). Whe
 }
 ```
 
-The type is also an address: `/problems/invalid-request` is a page that explains it. Faults in a body carry a JSON Pointer, such as `"pointer": "#/title"`. Expected errors are returned by handlers and declared in the contract. Unexpected ones are thrown, logged without their message, and answered with a plain 500.
+The type is also an address: `/problems/invalid-request` is a page that explains it. Faults in a body carry a JSON Pointer, such as `"pointer": "#/title"`. Expected errors are returned by handlers and declared in the contract, as are the 413 and 415 that a body can cause. Unexpected ones are thrown, logged without their message, and answered with a plain 500. That 500, and the 405 for a method an address does not support, are left out of the contract because they belong to no single route.
 
 ### The source is not the contract
 

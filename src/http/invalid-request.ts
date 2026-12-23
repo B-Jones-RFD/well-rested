@@ -3,17 +3,19 @@ import type { Context } from 'hono'
 
 import { PROBLEM_HEADERS, problemMembers } from './problem.ts'
 
-const Fault = z.object({
-  detail: z.string(),
-  pointer: z.string().optional().openapi({
-    description: 'Where in the body the fault is, as a JSON Pointer',
-    example: '#/title',
-  }),
-  parameter: z.string().optional().openapi({
-    description: 'The path, query or header parameter at fault',
-    example: 'pageSize',
-  }),
-})
+const Fault = z
+  .object({
+    detail: z.string(),
+    pointer: z.string().optional().openapi({
+      description: 'Where in the body the fault is, as a JSON Pointer',
+      example: '#/title',
+    }),
+    parameter: z.string().optional().openapi({
+      description: 'The path, query or header parameter at fault',
+      example: 'pageSize',
+    }),
+  })
+  .openapi('Fault')
 export type Fault = z.infer<typeof Fault>
 
 const InvalidRequest = z

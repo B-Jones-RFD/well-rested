@@ -1,5 +1,5 @@
 import type { Hook } from '@hono/zod-openapi'
-import type { ErrorHandler, NotFoundHandler } from 'hono'
+import type { ErrorHandler, MiddlewareHandler, NotFoundHandler } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 
 import { log } from '../log.ts'
@@ -34,6 +34,14 @@ export const rejectInvalid: Hook<unknown, AppEnv, string, unknown> = (
 
 export const notFound: NotFoundHandler<AppEnv> = (c) =>
   problem(c, 404, 'Nothing is at that address')
+
+/** Gives a 416 from serveStatic, which has an empty body, a problem. */
+export const explainBadRange: MiddlewareHandler<AppEnv> = async (c, next) => {
+  await next()
+  if (c.res.status === 416) {
+    c.res = problem(c, 416, 'The file has no bytes in that range')
+  }
+}
 
 export const onError: ErrorHandler<AppEnv> = (err, c) => {
   // Hono's own refusals. Our code never throws these.

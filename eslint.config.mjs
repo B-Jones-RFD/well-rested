@@ -36,8 +36,14 @@ export default defineConfig([
   },
   { files: ['src/**/*.ts'], rules: restrict(testsFromSource, otherResource) },
   {
-    files: ['src/*/**/*.ts'],
-    ignores: ['src/http/**', 'src/**/*.routes.ts', 'src/**/*.schemas.ts'],
+    files: ['src/**/*.ts'],
+    ignores: [
+      'src/index.ts',
+      'src/app.ts',
+      'src/http/**',
+      'src/**/*.routes.ts',
+      'src/**/*.schemas.ts',
+    ],
     rules: restrict(testsFromSource, otherResource, hono),
   },
   {

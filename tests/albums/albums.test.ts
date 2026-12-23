@@ -38,6 +38,7 @@ it.each([
   ['/v1/users/999/albums', 404],
   ['/v1/albums/999', 404],
   ['/v1/albums/abc', 400],
+  ['/v1/users/abc/albums', 400],
   ['/v1/albums?page=0', 400],
 ])('answers %s as %i', async (path, status) => {
   const res = await app.request(path)

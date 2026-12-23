@@ -44,6 +44,15 @@ describe('an invalid request', () => {
     })
   })
 
+  it('checks the query string before the path, as its page says', async () => {
+    const res = await app.request('/v1/users/abc/posts?page=0')
+
+    expect(await res.json()).toMatchObject({
+      detail: 'The query string is not valid',
+      errors: [{ parameter: 'page' }],
+    })
+  })
+
   it('points to the whole body when it is not JSON', async () => {
     const res = await createPost('{')
 
@@ -82,15 +91,26 @@ describe('a problem its status explains', () => {
     expect(res.headers.get('Allow')).toContain('PATCH')
   })
 
-  it('refuses a body type that is not declared', async () => {
-    const res = await app.request('/v1/users/1/posts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: 'Text',
-    })
+  describe.each([
+    ['POST', '/v1/users/1/posts'],
+    ['PATCH', '/v1/posts/1'],
+    ['POST', '/v1/posts/1/comments'],
+    ['PATCH', '/v1/comments/1'],
+  ])('for the body of %s %s', (method, path) => {
+    it.each([
+      [413, 'application/json', 'x'.repeat(1024 * 1024 + 1)],
+      [415, 'text/plain', 'Text'],
+    ])('answers %i', async (status, type, body) => {
+      const res = await app.request(path, {
+        method,
+        headers: { 'Content-Type': type },
+        body,
+      })
 
-    expect(res.status).toBe(415)
-    expect(await res.json()).toMatchObject({ type: 'about:blank', status: 415 })
+      expect(res.status).toBe(status)
+      expect(res.headers.get('Content-Type')).toBe('application/problem+json')
+      expect(await res.json()).toMatchObject({ type: 'about:blank', status })
+    })
   })
 
   it('says nothing about the cause of an unexpected failure', async () => {
